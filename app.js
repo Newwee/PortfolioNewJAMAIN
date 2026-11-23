@@ -1713,13 +1713,16 @@ function getDaysDiff(targetDateStr) {
   return Math.round(diffTime / (1000 * 60 * 60 * 24));
 }
 
-// ⏳ เทศกาลที่จะถึงนี้ (Upcoming Festivals: พฤศจิกายน 2026 เป็นต้นไป)
-const UPCOMING_FESTIVALS = [
+// 🌐 MASTER FESTIVALS DATABASE (2026 - 2027)
+// Automatically partitioned into Upcoming & Past based on current date
+const MASTER_FESTIVALS_POOL = [
+  // ─── 2026 Late Year ───────────────────────────
   {
     id: "diwali",
     title: "Diwali Festival of Lights",
     thaiTitle: "เทศกาลดิวาลี (เทศกาลแห่งแสงไฟ)",
     targetDate: "2026-11-06",
+    endDate: "2026-11-10",
     dateText: "6 – 10 พ.ย. 2026 (วันหลัก 8 พ.ย.)",
     location: "อินเดีย และชุมชนชาวฮินดูทั่วโลก",
     description: "เทศกาลที่ยิ่งใหญ่ที่สุดของอินเดีย สว่างไสวไปด้วยตะเกียงดินเผา (Diyas) นับล้านดวง การทำลวดลายรังโกลี และจุดดอกไม้ไฟเฉลิมฉลองชัยชนะของความดีเหนือความชั่ว",
@@ -1730,6 +1733,7 @@ const UPCOMING_FESTIVALS = [
     title: "Yi Peng & Loy Krathong",
     thaiTitle: "เทศกาลยี่เป็ง และ วันลอยกระทง",
     targetDate: "2026-11-24",
+    endDate: "2026-11-25",
     dateText: "24 – 25 พ.ย. 2026",
     location: "เชียงใหม่ สุโขทัย และทั่วประเทศไทย",
     description: "เทศกาลระดับโลกที่นักท่องเที่ยวปักหมุดมาชมภาพโคมลอยนับพันดวงสว่างไสวเต็มท้องฟ้าเชียงใหม่ และการลอยกระทงประดับประทีปตามสายน้ำทั่วไทย",
@@ -1742,6 +1746,7 @@ const UPCOMING_FESTIVALS = [
     title: "European Christmas Markets",
     thaiTitle: "ตลาดคริสต์มาสยุโรป",
     targetDate: "2026-11-25",
+    endDate: "2026-12-25",
     dateText: "25 พ.ย. – 25 ธ.ค. 2026",
     location: "เยอรมนี ออสเตรีย ฝรั่งเศส (Nuremberg, Vienna, Strasbourg)",
     description: "การเนรมิตจัตุรัสใจกลางเมืองเก่าในยุโรปให้กลายเป็นหมู่บ้านคริสต์มาส ประดับไฟสวยงาม พร้อมร้านค้างานฝีมือและขนมประจำเทศกาลตลอดทั้งเดือน",
@@ -1752,6 +1757,7 @@ const UPCOMING_FESTIVALS = [
     title: "Macy's Thanksgiving Parade",
     thaiTitle: "ขบวนพาเหรดวันขอบคุณพระเจ้า เมซีส์",
     targetDate: "2026-11-26",
+    endDate: "2026-11-26",
     dateText: "26 พ.ย. 2026",
     location: "นิวยอร์ก สหรัฐอเมริกา",
     description: "ขบวนพาเหรดวันขอบคุณพระเจ้าระดับตำนานของสหรัฐฯ โดดเด่นด้วยบอลลูนคาแรกเตอร์ยักษ์ลอยฟ้าไปตามถนนแมนฮัตตัน",
@@ -1762,6 +1768,7 @@ const UPCOMING_FESTIVALS = [
     title: "Tomorrowland Thailand 2026",
     thaiTitle: "เทศกาลดนตรีทูมอร์โรว์แลนด์ ไทยแลนด์",
     targetDate: "2026-12-11",
+    endDate: "2026-12-13",
     dateText: "11 – 13 ธ.ค. 2026",
     location: "Wisdom Valley (เขาไม้แก้ว พัทยา) จ.ชลบุรี ประเทศไทย",
     description: "ประวัติศาสตร์หน้าใหม่ เทศกาลดนตรีอิเล็กทรอนิกส์ (EDM) อันดับ 1 ของโลกมาจัดเต็มรูปแบบในเอเชียตะวันออกเฉียงใต้เป็นครั้งแรกที่ประเทศไทย",
@@ -1772,6 +1779,7 @@ const UPCOMING_FESTIVALS = [
     title: "Christmas Day 2026",
     thaiTitle: "วันคริสต์มาส (Christmas)",
     targetDate: "2026-12-25",
+    endDate: "2026-12-25",
     dateText: "25 ธ.ค. 2026",
     location: "ทั่วโลก / ลอนดอน ปารีส นิวยอร์ก โตเกียว กรุงเทพฯ",
     description: "เทศกาลแห่งความสุขและการเฉลิมฉลองระดับโลก การประดับต้นคริสต์มาส แสงไฟระยิบระยับ การแลกของขวัญ และบทเพลงคริสต์มาสทั่วทุกมุมเมือง",
@@ -1784,6 +1792,7 @@ const UPCOMING_FESTIVALS = [
     title: "New Year's Eve Countdown 2027",
     thaiTitle: "เคานต์ดาวน์ส่งท้ายปีเก่า ต้อนรับปีใหม่ 2027",
     targetDate: "2026-12-31",
+    endDate: "2027-01-01",
     dateText: "31 ธ.ค. 2026 – 1 ม.ค. 2027",
     location: "ไอคอนสยาม เซ็นทรัลเวิลด์ ซิดนีย์ ไทม์สแควร์ โตเกียว ลอนดอน",
     description: "มหกรรมเฉลิมฉลองเคานต์ดาวน์ข้ามปีที่ยิ่งใหญ่ที่สุด การแสดงพลุดอกไม้ไฟอลังการริมแม่น้ำเจ้าพระยาและแลนด์มาร์กสำคัญทั่วโลก",
@@ -1791,11 +1800,13 @@ const UPCOMING_FESTIVALS = [
     highlight: true,
     highlightBadge: "🎆 NEW YEAR 2027"
   },
+  // ─── 2027 Festivals ───────────────────────────
   {
     id: "harbin-ice",
     title: "Harbin Ice & Snow Festival",
     thaiTitle: "เทศกาลน้ำแข็งฮาร์บิน",
     targetDate: "2027-01-05",
+    endDate: "2027-02-28",
     dateText: "5 ม.ค. – ก.พ. 2027",
     location: "เมืองฮาร์บิน ประเทศจีน",
     description: "เทศกาลประติมากรรมน้ำแข็งและหิมะที่ใหญ่ที่สุดในโลก ปราสาทน้ำแข็งขนาดยักษ์ประดับไฟหลากสีสันท่ามกลางอุณหภูมิติดลบ",
@@ -1806,6 +1817,7 @@ const UPCOMING_FESTIVALS = [
     title: "Venice Carnival 2027",
     thaiTitle: "เทศกาลหน้ากากเวนิส",
     targetDate: "2027-01-30",
+    endDate: "2027-02-09",
     dateText: "30 ม.ค. – 9 ก.พ. 2027",
     location: "เมืองเวนิส ประเทศอิตาลี",
     description: "เทศกาลคาร์นิวัลสุดคลาสสิกที่ผู้คนสวมหน้ากากเวนิสและชุดย้อนยุคสุดวิจิตรตระการตาออกมาเดินทั่วเมืองและล่องเรือในคลองเวนิส",
@@ -1816,6 +1828,7 @@ const UPCOMING_FESTIVALS = [
     title: "Sapporo Snow Festival",
     thaiTitle: "เทศกาลหิมะซัปโปโร",
     targetDate: "2027-02-04",
+    endDate: "2027-02-11",
     dateText: "4 – 11 ก.พ. 2027",
     location: "เมืองซัปโปโร ฮอกไกโด ประเทศญี่ปุ่น",
     description: "งานแสดงประติมากรรมหิมะและน้ำแข็งแกะสลักขนาดใหญ่ใจกลางสวนโอโดริ ดึงดูดนักท่องเที่ยวหลายล้านคนจากทั่วโลก",
@@ -1826,6 +1839,7 @@ const UPCOMING_FESTIVALS = [
     title: "Lunar New Year 2027",
     thaiTitle: "เทศกาลตรุษจีน (ปีมะแม)",
     targetDate: "2027-02-06",
+    endDate: "2027-02-06",
     dateText: "6 ก.พ. 2027",
     location: "จีน ไต้หวัน ฮ่องกง สิงคโปร์ เยาวราชไทย",
     description: "การเฉลิมฉลองก้าวเข้าสู่ปีมะแม (ปีแพะ) ตามปฏิทินจันทรคติ เชิดสิงโต เชิดมังกร โคมไฟสีแดง และดอกไม้ไฟ",
@@ -1838,6 +1852,7 @@ const UPCOMING_FESTIVALS = [
     title: "Holi Festival of Colours",
     thaiTitle: "เทศกาลโฮลี (เทศกาลสาดสี)",
     targetDate: "2027-03-21",
+    endDate: "2027-03-22",
     dateText: "21 – 22 มี.ค. 2027",
     location: "อินเดีย และเนปาล",
     description: "เทศกาลต้อนรับฤดูใบไม้ผลิของชาวฮินดู สาดผงสีธรรมชาติ (Gulal) และน้ำใส่กันอย่างสนุกสนานทั่วท้องถนน",
@@ -1848,6 +1863,7 @@ const UPCOMING_FESTIVALS = [
     title: "Cherry Blossom Hanami",
     thaiTitle: "เทศกาลชมดอกซากุระ",
     targetDate: "2027-03-25",
+    endDate: "2027-04-30",
     dateText: "ปลาย มี.ค. – เม.ย. 2027",
     location: "ญี่ปุ่น เกาหลีใต้ และไต้หวัน",
     description: "ช่วงเวลาที่ดอกซากุระผลิบานเปลี่ยนเมืองให้กลายเป็นสีชมพู ผู้คนออกมานั่งปิกนิกชมดอกไม้ (ฮานามิ) ตามสวนสาธารณะ",
@@ -1858,6 +1874,7 @@ const UPCOMING_FESTIVALS = [
     title: "Coachella Music & Arts",
     thaiTitle: "เทศกาลดนตรีโคเชลลา 2027",
     targetDate: "2027-04-09",
+    endDate: "2027-04-18",
     dateText: "9 – 18 เม.ย. 2027",
     location: "แคลิฟอร์เนีย สหรัฐอเมริกา",
     description: "เทศกาลดนตรีและศิลปะระดับโลกกลางทะเลทรายโคเชลลา รวมศิลปินตัวท็อปจากทุกมุมโลกและเวทีกำหนดเทรนด์แฟชั่น",
@@ -1868,6 +1885,7 @@ const UPCOMING_FESTIVALS = [
     title: "Maha Songkran Festival (สงกรานต์)",
     thaiTitle: "เทศกาลมหาสงกรานต์ (ปีใหม่ไทย)",
     targetDate: "2027-04-13",
+    endDate: "2027-04-15",
     dateText: "13 – 15 เม.ย. 2027",
     location: "ถนนข้าวสาร ถนนสีลม เชียงใหม่ และทั่วประเทศไทย (มรดกโลก UNESCO)",
     description: "เทศกาลปีใหม่ไทย มรดกทางวัฒนธรรมโดย UNESCO มหกรรมสาดน้ำคลายร้อนและประเพณีไทยอันงดงามที่โด่งดังไปทั่วโลก",
@@ -1880,20 +1898,52 @@ const UPCOMING_FESTIVALS = [
     title: "King's Day (Koningsdag)",
     thaiTitle: "วันพระราชา เนเธอร์แลนด์",
     targetDate: "2027-04-27",
+    endDate: "2027-04-27",
     dateText: "27 เม.ย. 2027",
     location: "อัมสเตอร์ดัม และทั่วประเทศเนเธอร์แลนด์",
     description: "ปาร์ตี้กลางแจ้งที่ใหญ่ที่สุดของเนเธอร์แลนด์ ผู้คนพร้อมใจกันแต่งกายด้วยสีส้ม ออกมาล่องเรือตามลำคลองและจัดตลาดนัดทั่วเมือง",
     icon: "👑"
-  }
-];
-
-// 📜 เทศกาลและวันสำคัญที่พึ่งผ่านไป (Past Festivals: ย้อนหลัง 2 เดือน กันยายน – ตุลาคม 2026)
-const PAST_FESTIVALS = [
+  },
+  {
+    id: "cannes-film",
+    title: "Festival de Cannes 2027",
+    thaiTitle: "เทศกาลภาพยนตร์นานาชาติเมืองคานส์",
+    targetDate: "2027-05-11",
+    endDate: "2027-05-22",
+    dateText: "11 – 22 พ.ค. 2027",
+    location: "เมืองคานส์ ประเทศฝรั่งเศส",
+    description: "เทศกาลภาพยนตร์ที่ทรงอิทธิพลและมีชื่อเสียงที่สุดในโลก รวมดารา ผู้กำกับ และพรมแดงระดับตำนาน",
+    icon: "🎬"
+  },
+  {
+    id: "phi-ta-khon",
+    title: "Phi Ta Khon Ghost Festival",
+    thaiTitle: "ประเพณีบุญหลวงและการละเล่นผีตาโขน",
+    targetDate: "2027-06-25",
+    endDate: "2027-06-27",
+    dateText: "ปลาย มิ.ย. 2027",
+    location: "อ.ด่านซ้าย จ.เลย ประเทศไทย",
+    description: "ประเพณีเอกลักษณ์หนึ่งเดียวในโลก หน้ากากผีตาโขนสีสันสดใสที่ทำจากหวดนึ่งข้าวเหนียวและการละเล่นพื้นบ้านสุดคึกคัก",
+    icon: "👺"
+  },
+  {
+    id: "gion-matsuri",
+    title: "Gion Matsuri Kyoto",
+    thaiTitle: "เทศกาลกิออน เกียวโต",
+    targetDate: "2027-07-01",
+    endDate: "2027-07-31",
+    dateText: "ตลอดเดือน ก.ค. 2027 (ขบวนแห่หลัก 17 ก.ค.)",
+    location: "เมืองเกียวโต ประเทศญี่ปุ่น",
+    description: "หนึ่งในสามเทศกาลที่ยิ่งใหญ่ที่สุดของญี่ปุ่น ขบวนรถแห่ยามาโบโกะอายุกว่าพันปีเคลื่อนผ่านกลางเมืองเกียวโตโบราณ",
+    icon: "🎐"
+  },
+  // ─── Past Festivals Pool ──────────────────────
   {
     id: "halloween-past",
     title: "Halloween & Día de los Muertos",
     thaiTitle: "เทศกาลฮาโลวีน (วันปล่อยผี)",
     targetDate: "2026-10-31",
+    endDate: "2026-11-02",
     dateText: "31 ต.ค. – 2 พ.ย. 2026",
     location: "ทั่วโลก / เม็กซิโก (Mexico City, Oaxaca)",
     description: "เทศกาลเฉลิมฉลองประจำปีระดับสากล มีกิจกรรมแต่งกายแฟนซี เล่าเรื่องสยองขวัญ และเด็กๆ เดินเคาะประตูเพื่อเล่น Trick or Treat",
@@ -1906,6 +1956,7 @@ const PAST_FESTIVALS = [
     title: "Awk Phansa & Tak Bat Devo",
     thaiTitle: "วันออกพรรษาและประเพณีตักบาตรเทโว",
     targetDate: "2026-10-26",
+    endDate: "2026-10-27",
     dateText: "26 – 27 ต.ค. 2026",
     location: "ริมแม่น้ำโขง (หนองคาย-บึงกาฬ) และวัดทั่วประเทศไทย",
     description: "วันสิ้นสุดการจำพรรษา 3 เดือนของพระสงฆ์ มีประเพณีสืบทอดเอกลักษณ์เฉพาะถิ่น เช่น ปรากฏการณ์บั้งไฟพญานาคริมแม่น้ำโขง (หนองคาย-บึงกาฬ) และประเพณีตักบาตรเทโวโรหณะทั่วประเทศ",
@@ -1918,6 +1969,7 @@ const PAST_FESTIVALS = [
     title: "Chulalongkorn & Navamindra Memorial",
     thaiTitle: "วันปิยมหาราช (23 ต.ค.) & วันนวมินทรมหาราช (13 ต.ค.)",
     targetDate: "2026-10-23",
+    endDate: "2026-10-23",
     dateText: "13 และ 23 ต.ค. 2026",
     location: "พระบรมมหาราชวัง ลานพระบรมรูปทรงม้า และทั่วประเทศไทย",
     description: "วันคล้ายวันสวรรคตของพระบาทสมเด็จพระบรมชนกาธิเบศร มหาภูมิพลอดุลยเดชมหาราช บรมนาถบพิตร (ร.9) และ พระบาทสมเด็จพระจุลจอมเกล้าเจ้าอยู่หัว (ร.5)",
@@ -1928,6 +1980,7 @@ const PAST_FESTIVALS = [
     title: "World Food Day 2026",
     thaiTitle: "วันอาหารโลก (World Food Day)",
     targetDate: "2026-10-16",
+    endDate: "2026-10-16",
     dateText: "16 ต.ค. 2026",
     location: "องค์การอาหารและเกษตรแห่งสหประชาชาติ (FAO) กรุงโรม และทั่วโลก",
     description: "จัดตั้งโดยองค์การอาหารและการเกษตรแห่งสหประชาชาติ (FAO) เพื่อรณรงค์เรื่องความมั่นคงทางอาหารและการขจัดความหิวโหยในระดับสากล",
@@ -1938,6 +1991,7 @@ const PAST_FESTIVALS = [
     title: "Vegetarian Festival (กินเจ)",
     thaiTitle: "เทศกาลกินเจ (ประเพณีถือศีลกินผัก)",
     targetDate: "2026-10-11",
+    endDate: "2026-10-20",
     dateText: "11 – 20 ต.ค. 2026",
     location: "เยาวราช กรุงเทพฯ, ภูเก็ต และชุมชนชาวไทยเชื้อสายจีนทั่วประเทศ",
     description: "เทศกาลรักษาศีล ละเว้นการบริโภคเนื้อสัตว์ และชำระล้างจิตใจ มีชื่อเสียงโดดเด่นทั้งในกรุงเทพฯ (เยาวราช) และงานประเพณีถือศีลกินผักของชาวไทยเชื้อสายจีนในจังหวัดภูเก็ต",
@@ -1950,6 +2004,7 @@ const PAST_FESTIVALS = [
     title: "Sat Thai & Sart Duan Sip",
     thaiTitle: "ประเพณีสารทเดือนสิบ / สารทไทย",
     targetDate: "2026-10-10",
+    endDate: "2026-10-10",
     dateText: "ปลาย ก.ย. – 10 ต.ค. 2026",
     location: "จ.นครศรีธรรมราช และทั่วภาคใต้ / ภาคกลาง",
     description: "ประเพณีทำบุญอุทิศส่วนกุศลให้บรรพบุรุษที่ล่วงลับ โดยเฉพาะ งานประเพณีบุญสารทเดือนสิบ ของภาคใต้ (จ.นครศรีธรรมราช)",
@@ -1960,6 +2015,7 @@ const PAST_FESTIVALS = [
     title: "Um Phra Dam Nam Festival",
     thaiTitle: "ประเพณีอุ้มพระดำน้ำ เพชรบูรณ์",
     targetDate: "2026-10-09",
+    endDate: "2026-10-10",
     dateText: "9 – 10 ต.ค. 2026",
     location: "แม่น้ำป่าสัก อ.เมือง จ.เพชรบูรณ์",
     description: "ประเพณีเอกลักษณ์ระดับชาติของจังหวัดเพชรบูรณ์ อัญเชิญพระพุทธมหาธรรมราชาดำน้ำในแม่น้ำป่าสักเพื่อความเป็นสิริมงคลและความอุดมสมบูรณ์",
@@ -1970,6 +2026,7 @@ const PAST_FESTIVALS = [
     title: "Mid-Autumn Festival & Chuseok",
     thaiTitle: "เทศกาลไหว้พระจันทร์ / ชูซอก",
     targetDate: "2026-09-25",
+    endDate: "2026-09-27",
     dateText: "25 – 27 ก.ย. 2026",
     location: "จีน ฮ่องกง ไต้หวัน เกาหลีใต้ สิงคโปร์ เยาวราชไทย",
     description: "เทศกาลเฉลิมฉลองการเก็บเกี่ยวและการรวมตัวของครอบครัวในหลายประเทศแถบเอเชีย เช่น จีน ฮ่องกง ไต้หวัน รวมถึงเทศกาลชูซอกในเกาหลีใต้",
@@ -1980,6 +2037,7 @@ const PAST_FESTIVALS = [
     title: "International Day of Peace",
     thaiTitle: "วันสันติภาพสากล (UN Peace Day)",
     targetDate: "2026-09-21",
+    endDate: "2026-09-21",
     dateText: "21 ก.ย. 2026",
     location: "สำนักงานใหญ่สหประชาชาติ (UN) นิวยอร์ก และทั่วโลก",
     description: "วันที่องค์การสหประชาชาติ (UN) อุทิศให้กับการรณรงค์เพื่อสันติภาพและการหยุดยิงทั่วโลก การลั่นระฆังสันติภาพและการรณรงค์งดใช้ความรุนแรง",
@@ -1990,6 +2048,7 @@ const PAST_FESTIVALS = [
     title: "Oktoberfest Munich",
     thaiTitle: "เทศกาลอ็อกโทเบอร์เฟสต์ เยอรมนี",
     targetDate: "2026-09-19",
+    endDate: "2026-10-04",
     dateText: "19 ก.ย. – 4 ต.ค. 2026",
     location: "เมืองมิวนิก รัฐบาวาเรีย ประเทศเยอรมนี",
     description: "เทศกาลพื้นบ้านและเทศกาลเบียร์ที่ใหญ่ที่สุดในโลก จัดขึ้นเป็นประจำทุกปีที่เมืองมิวนิก ประเทศเยอรมนี ดึงดูดนักท่องเที่ยวหลายล้านคนจากทั่วทุกมุมโลก",
@@ -1997,26 +2056,75 @@ const PAST_FESTIVALS = [
   }
 ];
 
+// Dynamic arrays populated at runtime by prepareFestivalsData()
+let UPCOMING_FESTIVALS = [];
+let PAST_FESTIVALS = [];
+
 function prepareFestivalsData() {
-  UPCOMING_FESTIVALS.forEach(item => {
-    const diff = getDaysDiff(item.targetDate);
-    item.days = Math.max(0, diff);
-    item.isPast = false;
-    item.meta = diff === 0 ? "จัดขึ้นวันนี้! 🎉" : `อีก ${diff} วัน`;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  UPCOMING_FESTIVALS = [];
+  PAST_FESTIVALS = [];
+
+  MASTER_FESTIVALS_POOL.forEach(rawItem => {
+    const item = { ...rawItem };
+    const [sy, sm, sd] = item.targetDate.split("-").map(Number);
+    const startDate = new Date(sy, sm - 1, sd);
+
+    let endDate = startDate;
+    if (item.endDate) {
+      const [ey, em, ed] = item.endDate.split("-").map(Number);
+      endDate = new Date(ey, em - 1, ed);
+    }
+
+    const diffStartDays = Math.round((startDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const diffEndDays = Math.round((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (diffEndDays < 0) {
+      // Event has already passed
+      const daysAgo = Math.abs(diffEndDays);
+      item.days = daysAgo;
+      item.isPast = true;
+      item.isOngoing = false;
+      item.meta = daysAgo === 1 ? "ผ่านไปเมื่อวาน" : `ผ่านไป ${daysAgo} วัน`;
+      item._sortVal = daysAgo; // Most recently passed first
+      PAST_FESTIVALS.push(item);
+    } else if (diffStartDays <= 0 && diffEndDays >= 0) {
+      // Event is happening today / ongoing
+      item.days = 0;
+      item.isPast = false;
+      item.isOngoing = true;
+      item.meta = "จัดขึ้นวันนี้! 🎉";
+      item._sortVal = 0;
+      UPCOMING_FESTIVALS.push(item);
+    } else {
+      // Event is in the future
+      item.days = diffStartDays;
+      item.isPast = false;
+      item.isOngoing = false;
+      item.meta = diffStartDays === 1 ? "อีก 1 วัน" : `อีก ${diffStartDays} วัน`;
+      item._sortVal = diffStartDays; // Nearest upcoming first
+      UPCOMING_FESTIVALS.push(item);
+    }
   });
 
-  PAST_FESTIVALS.forEach(item => {
-    const diff = getDaysDiff(item.targetDate);
-    const daysAgo = Math.max(0, -diff);
-    item.days = daysAgo;
-    item.isPast = true;
-    item.meta = diff === 0 ? "จัดขึ้นวันนี้! 🎉" : `ผ่านไป ${daysAgo} วัน`;
-  });
+  // Sort upcoming ascending (nearest first)
+  UPCOMING_FESTIVALS.sort((a, b) => a._sortVal - b._sortVal);
+
+  // Sort past ascending by daysAgo (most recently ended first)
+  PAST_FESTIVALS.sort((a, b) => a._sortVal - b._sortVal);
 
   const upBadge = document.getElementById("festival-upcoming-badge-count");
   if (upBadge) upBadge.textContent = UPCOMING_FESTIVALS.length;
+
   const pastBadge = document.getElementById("festival-past-badge-count");
   if (pastBadge) pastBadge.textContent = PAST_FESTIVALS.length;
+
+  const bannerBtnText = document.getElementById("festival-banner-btn-text");
+  if (bannerBtnText) {
+    bannerBtnText.textContent = `เปิดดูเทศกาลที่จะถึง (${UPCOMING_FESTIVALS.length} เทศกาล)`;
+  }
 }
 
 prepareFestivalsData();
@@ -2087,11 +2195,11 @@ async function initFestivalLab() {
       import("./animated-list.js")
     ]);
 
-    const initialItem = UPCOMING_FESTIVALS[0];
+    const initialItem = (currentFestivalMode === "upcoming" ? UPCOMING_FESTIVALS : PAST_FESTIVALS)[0] || UPCOMING_FESTIVALS[0];
 
     // 1. Mount Counter
     festivalCounterInstance = createCounter(counterMount, {
-      value: initialItem.days,
+      value: initialItem ? initialItem.days : 0,
       fontSize: 64,
       fontWeight: 800,
       textColor: "#38bdf8",
@@ -2102,7 +2210,7 @@ async function initFestivalLab() {
 
     // 2. Mount StrokeText
     festivalStrokeInstance = createStrokeText(strokeMount, {
-      text: initialItem.title,
+      text: initialItem ? initialItem.title : "Upcoming Festival",
       strokeColor: "#38bdf8",
       fillColor: "#ffffff",
       fontSize: 26,
@@ -2167,7 +2275,7 @@ async function initFestivalLab() {
 
     // 3. Mount AnimatedList
     festivalListInstance = createAnimatedList(listMount, {
-      items: UPCOMING_FESTIVALS,
+      items: currentFestivalMode === "upcoming" ? UPCOMING_FESTIVALS : PAST_FESTIVALS,
       initialSelectedIndex: 0,
       selectOnHover: true,
       enableArrowNavigation: true,
@@ -2179,7 +2287,9 @@ async function initFestivalLab() {
       }
     });
 
-    updateFestivalDisplay(initialItem);
+    if (initialItem) {
+      updateFestivalDisplay(initialItem);
+    }
     festivalLabMounted = true;
   } catch (err) {
     console.warn("Festival Lab failed to mount:", err);
@@ -2200,11 +2310,27 @@ window.openFestivalModal = function() {
 
     prepareFestivalsData();
 
-    initFestivalLab();
+    if (!festivalLabMounted) {
+      initFestivalLab();
+    } else {
+      currentFestivalMode = "upcoming";
+      const btnUpcoming = document.getElementById("festival-tab-upcoming");
+      const btnPast = document.getElementById("festival-tab-past");
+      if (btnUpcoming) {
+        btnUpcoming.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-md cursor-pointer";
+      }
+      if (btnPast) {
+        btnPast.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1.5 cursor-pointer";
+      }
+      const topStatus = document.getElementById("festival-counter-status-top");
+      const bottomStatus = document.getElementById("festival-counter-status-bottom");
+      if (topStatus) topStatus.textContent = "เหลือเวลาอีก";
+      if (bottomStatus) bottomStatus.textContent = "วัน (Days Remaining)";
 
-    if (festivalLabMounted && festivalListInstance) {
-      const list = currentFestivalMode === "upcoming" ? UPCOMING_FESTIVALS : PAST_FESTIVALS;
-      festivalListInstance.updateItems(list);
+      if (festivalListInstance) {
+        festivalListInstance.updateItems(UPCOMING_FESTIVALS);
+        festivalListInstance.setSelected(0, true);
+      }
     }
 
     if (window.lucide) lucide.createIcons();
