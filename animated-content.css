@@ -5,7 +5,7 @@
    ============================================================================== */
 
 .reveal-on-scroll,
-.reveal-on-load {
+.reveal-on-load:not([data-reveal-direction="fade"]) {
   opacity: 0;
   transform: translate3d(0, var(--ac-distance, 45px), 0) scale(var(--ac-scale, 0.97));
   filter: blur(var(--ac-blur, 6px));
@@ -20,14 +20,25 @@
   transform: translate3d(0, calc(var(--ac-distance, 24px) * -1), 0) scale(var(--ac-scale, 0.98));
 }
 
+/* Fade-only mode: never touches transform so positioned elements (e.g. translateX(-50%)) stay centered */
 .reveal-on-load[data-reveal-direction="fade"] {
-  transform: scale(var(--ac-scale, 0.98));
+  opacity: 0;
+  filter: blur(var(--ac-blur, 6px));
+  will-change: opacity, filter;
+  transition:
+    opacity var(--ac-duration, 0.8s) cubic-bezier(0.16, 1, 0.3, 1),
+    filter var(--ac-duration, 0.8s) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-on-scroll.animated-content-visible,
-.reveal-on-load.animated-content-visible {
+.reveal-on-load:not([data-reveal-direction="fade"]).animated-content-visible {
   opacity: 1 !important;
   transform: translate3d(0, 0, 0) scale(1) !important;
+  filter: blur(0) !important;
+}
+
+.reveal-on-load[data-reveal-direction="fade"].animated-content-visible {
+  opacity: 1 !important;
   filter: blur(0) !important;
 }
 
@@ -71,9 +82,14 @@
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   .reveal-on-scroll,
-  .reveal-on-load {
+  .reveal-on-load:not([data-reveal-direction="fade"]) {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .reveal-on-load[data-reveal-direction="fade"] {
+    opacity: 1 !important;
     filter: none !important;
     transition: none !important;
   }
