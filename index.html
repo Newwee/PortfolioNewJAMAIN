@@ -79,7 +79,7 @@
 
   <!-- ================= 2. FLOATING PILL NAVBAR ================= -->
   <header class="nav-pill-wrap flex flex-col items-center">
-    <nav class="nav-pill">
+    <nav class="nav-pill reveal-on-load" data-reveal-direction="down" data-reveal-distance="20" data-reveal-delay="0.06">
       <!-- Brand Logo / Avatar -->
       <a href="#home" class="flex items-center gap-2 pl-1 pr-2 py-0.5 rounded-full hover:bg-white/10 transition group shrink-0" title="New JA Portfolio">
         <img src="assets/logo.png" alt="New JA" class="w-6 h-6 rounded-full object-cover ring-2 ring-cyan-400/80 shadow-[0_0_10px_rgba(6,182,212,0.6)] group-hover:scale-105 transition" />
@@ -129,6 +129,19 @@
       </button>
     </nav>
 
+    <!-- Local View Memory Delta Popup (แสดงยอดที่เพิ่มขึ้นเทียบกับครั้งก่อนบนเครื่องนี้ แล้วซ่อนอัตโนมัติ) -->
+    <div id="visitor-delta-toast" class="visitor-delta-toast" role="status" aria-live="polite">
+      <div class="relative overflow-hidden flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-slate-950/92 border border-cyan-400/40 backdrop-blur-xl shadow-[0_14px_34px_rgba(0,0,0,0.8),0_0_20px_rgba(6,182,212,0.22)] text-xs whitespace-nowrap cursor-pointer select-none" title="คลิกเพื่อซ่อน">
+        <span id="visitor-delta-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono font-black text-[11px] shadow-[0_0_10px_rgba(16,185,129,0.25)]">
+          +0
+        </span>
+        <span id="visitor-delta-text" class="text-slate-200 font-medium text-[11px] sm:text-xs"></span>
+        <div class="absolute bottom-0 left-0 right-0 h-[2px] bg-white/5">
+          <div id="visitor-delta-progress" class="visitor-delta-progress h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Mobile Cyberpunk Dropdown Drawer -->
     <div id="mobile-menu-drawer" class="hidden md:hidden mt-2.5 w-[280px] bg-slate-950/95 border border-cyan-400/35 rounded-2xl p-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.85),0_0_25px_rgba(6,182,212,0.25)] backdrop-blur-2xl flex-col gap-1 transition-all z-50">
       <a href="#home" class="mobile-nav-item active flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-white hover:bg-blue-600/20 hover:text-cyan-300 transition" data-i18n="nav_home">
@@ -174,13 +187,13 @@
     <section id="home" class="hero-root-section">
 
       <!-- Full-Section 3D Lanyard Overlay (PC: Fullscreen Draggable Everywhere; Mobile: Positioned Below Bio) -->
-      <div id="lanyard-container" class="lanyard-card-container"></div>
+      <div id="lanyard-container" class="lanyard-card-container reveal-on-load" data-reveal-direction="fade" data-reveal-delay="0.22" data-reveal-duration="0.95"></div>
 
       <div class="hero-container-inner">
         
         <!-- Left Column: Bio & Hero Info -->
         <div class="hero-text-col">
-          <div class="flex items-center justify-center sm:justify-start w-full">
+          <div class="flex items-center justify-center sm:justify-start w-full reveal-on-load" data-reveal-delay="0.12">
             <div class="hero-status-pill">
               <span class="hero-status-dot shrink-0"></span>
               <span class="hero-status-label"><a href="https://nmrtup.ac.th/" target="_blank" rel="noreferrer" class="hover:text-cyan-300 underline underline-offset-2 transition font-bold" title="โรงเรียนนวมินทราชินูทิศ เตรียมอุดมศึกษาพัฒนาการ (NMRTUP)">NMRTUP (น.ม.ร.ต.อ.พ.) ↗</a> <span class="opacity-40 mx-1">•</span> <span data-i18n="hero_tag">Grade 12 (Sci - Math) • Problem Solver</span></span>
@@ -188,25 +201,25 @@
           </div>
 
           <!-- Time.is Atomic World Clock (Prominent Hero Widget - Requested Location) -->
-          <div id="hero-world-clock" class="my-3 flex justify-center sm:justify-start w-full"></div>
+          <div id="hero-world-clock" class="my-3 flex justify-center sm:justify-start w-full reveal-on-load" data-reveal-delay="0.18"></div>
 
-          <div class="hero-heading-group">
+          <div class="hero-heading-group reveal-on-load" data-reveal-delay="0.24">
             <h1 id="hero-greeting" data-i18n="hero_title_prefix" class="hero-h1-gradient">ภัทรดนัย ป้องเศร้า</h1>
             <h1 data-i18n="hero_title_nickname" class="hero-h1-white">New JA (นิว)</h1>
           </div>
 
           <!-- Typewriter Subtitle -->
-          <div class="hero-typewriter-row">
+          <div class="hero-typewriter-row reveal-on-load" data-reveal-delay="0.30">
             <span id="typewriter" class="hero-typewriter-text"></span>
             <span class="hero-typewriter-cursor"></span>
           </div>
 
-          <p data-i18n="hero_desc" class="hero-description-copy">
+          <p data-i18n="hero_desc" class="hero-description-copy reveal-on-load" data-reveal-delay="0.36">
             ผมเป็นคนที่หลงใหลในโลกของคอมพิวเตอร์มาตั้งแต่วัยเด็ก จากจุดเริ่มต้นที่อยากรู้ว่าเกมถูกสร้างขึ้นมาได้อย่างไร สู่การเป็นหัวหน้าทีมพัฒนาเว็บไซต์ที่พาทีมคว้ารางวัลชนะเลิศระดับประเทศ มีความสามารถในการวิเคราะห์แก้ปัญหา ดูแลและจัดการระบบเว็บไซต์ ค้นหาและแก้บั๊กได้อย่างตรงจุด เพื่อสร้างระบบซอฟต์แวร์ที่เสถียรและใช้งานได้จริง
           </p>
 
           <!-- CTA Buttons -->
-          <div class="hero-action-row">
+          <div class="hero-action-row reveal-on-load" data-reveal-delay="0.42">
             <a href="#portfolio" class="hero-btn-primary">
               <span data-i18n="hero_view_port_btn">ดูผลงาน &amp; การแข่งขัน</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -222,7 +235,7 @@
           </div>
 
           <!-- Social Media Bar with Crisp Inline SVGs -->
-          <div class="hero-find-me-wrap">
+          <div class="hero-find-me-wrap reveal-on-load" data-reveal-delay="0.48">
             <span class="hero-find-me-label">FIND ME:</span>
             
             <div class="hero-social-buttons">

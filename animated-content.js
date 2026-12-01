@@ -64,4 +64,48 @@ export function initAnimatedContent(options = {}) {
   });
 }
 
+/**
+ * Trigger staggered AnimatedContent reveal immediately (e.g. right after Preloader hits 100%)
+ */
+export function triggerAnimatedContent(options = {}) {
+  const {
+    selector = '.reveal-on-load',
+    distance = 28,
+    scale = 0.97,
+    blur = 6,
+    duration = 0.75,
+    baseDelay = 0.05,
+    stagger = 0.06
+  } = options;
+
+  const elements = document.querySelectorAll(selector);
+  if (!elements.length) return;
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) {
+    elements.forEach(el => el.classList.add('animated-content-visible'));
+    return;
+  }
+
+  elements.forEach((el, index) => {
+    const customDistance = el.dataset.revealDistance !== undefined ? Number(el.dataset.revealDistance) : distance;
+    const customDuration = el.dataset.revealDuration !== undefined ? Number(el.dataset.revealDuration) : duration;
+    const delay = el.dataset.revealDelay !== undefined
+      ? Number(el.dataset.revealDelay)
+      : baseDelay + index * stagger;
+
+    el.style.setProperty('--ac-distance', `${customDistance}px`);
+    el.style.setProperty('--ac-scale', `${scale}`);
+    el.style.setProperty('--ac-blur', `${blur}px`);
+    el.style.setProperty('--ac-duration', `${customDuration}s`);
+
+    setTimeout(() => {
+      el.classList.add('animated-content-visible');
+      setTimeout(() => {
+        el.style.willChange = 'auto';
+      }, customDuration * 1000 + 180);
+    }, Math.max(0, delay * 1000));
+  });
+}
+
 export default initAnimatedContent;

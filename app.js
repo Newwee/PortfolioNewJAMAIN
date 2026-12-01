@@ -132,11 +132,71 @@ if (soundBtn) {
 }
 
 // ─── 4. PRELOADER COUNTUP (0% -> 100%) ──────────────────────────────────────
+let preloaderCompleted = false;
+let pendingVisitorDelta = null;
+let pendingVisitorCount = null;
+
+async function triggerGuiEntranceAnimations() {
+  try {
+    const { initAnimatedContent, triggerAnimatedContent } = await import("./animated-content.js");
+    // 1. Staggered fade + blur-settle entrance for above-the-fold GUI (Navbar, Hero, Lanyard)
+    triggerAnimatedContent({
+      selector: ".reveal-on-load",
+      distance: 28,
+      scale: 0.97,
+      blur: 6,
+      duration: 0.78,
+      baseDelay: 0.04,
+      stagger: 0.06
+    });
+    // 2. Scroll-triggered reveals for sections below the fold
+    initAnimatedContent({
+      selector: ".reveal-on-scroll",
+      distance: 40,
+      scale: 0.98,
+      blur: 5,
+      duration: 0.75,
+      threshold: 0.1
+    });
+  } catch (e) {
+    console.warn("GUI entrance animation failed, forcing visibility:", e);
+    document.querySelectorAll(".reveal-on-load, .reveal-on-scroll").forEach((el) => {
+      el.classList.add("animated-content-visible");
+    });
+  }
+}
+
+function onPreloaderComplete() {
+  if (preloaderCompleted) return;
+  preloaderCompleted = true;
+
+  // Play GUI fade-in animations using AnimatedContent right at 100%
+  triggerGuiEntranceAnimations();
+
+  // Play visitor counter roll-up if data already arrived while preloading
+  if (pendingVisitorCount !== null) {
+    animateVisitorCountNumber(pendingVisitorCount.from, pendingVisitorCount.to);
+    pendingVisitorCount = null;
+  }
+
+  // Show remembered view-count delta toast right after navbar fades in
+  if (pendingVisitorDelta) {
+    const deltaPayload = pendingVisitorDelta;
+    pendingVisitorDelta = null;
+    setTimeout(() => {
+      showVisitorDeltaToast(deltaPayload);
+    }, 520);
+  }
+}
+
 function initPreloader() {
   const loader = document.getElementById("welcome-screen") || document.getElementById("loader");
   const percentEl = document.getElementById("loader-percent");
   const barEl = document.getElementById("loader-bar");
-  if (!loader || !percentEl || !barEl) return;
+  if (!loader || !percentEl || !barEl) {
+    onPreloaderComplete();
+    return;
+  }
 
   let progress = 0;
   const interval = setInterval(() => {
@@ -147,6 +207,7 @@ function initPreloader() {
       setTimeout(() => {
         loader.classList.add("is-leaving");
         loader.classList.add("loaded");
+        onPreloaderComplete();
         playBeep(523.25, 0.12);
         setTimeout(() => playBeep(659.25, 0.12), 80);
         setTimeout(() => playBeep(783.99, 0.2), 160);
@@ -2387,7 +2448,140 @@ async function initScrollAnimations() {
   }
 }
 
-// ─── 19. VISITOR TRACKING & LIVE VIEW COUNTER ─────────────────────────────
+// ─── 19. VISITOR TRACKING & LIVE VIEW COUNTER (WITH LOCAL MEMORY) ─────────
+const LAST_SEEN_VIEWS_KEY = "newja_last_seen_views";
+let visitorDeltaHandled = false;
+
+function showVisitorDeltaToast({ prevCount, currentCount, delta }) {
+  const toastEl = document.getElementById("visitor-delta-toast");
+  const badgeEl = document.getElementById("visitor-delta-badge");
+  const textEl = document.getElementById("visitor-delta-text");
+  const progressEl = document.getElementById("visitor-delta-progress");
+  if (!toastEl || !badgeEl || !textEl) return;
+
+  const isEn = (localStorage.getItem("newja_lang") || "th") === "en";
+
+  if (prevCount !== null) {
+    if (delta > 0) {
+      badgeEl.textContent = `+${delta.toLocaleString()}`;
+      badgeEl.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 font-mono font-black text-[11px] shadow-[0_0_10px_rgba(16,185,129,0.3)]";
+      textEl.textContent = isEn
+        ? `New views • Last visit: ${prevCount.toLocaleString()}`
+        : `เพิ่มมา ${delta.toLocaleString()} วิว • ยอดเดิมครั้งที่แล้ว ${prevCount.toLocaleString()}`;
+    } else if (delta === 0) {
+      badgeEl.textContent = `= ${currentCount.toLocaleString()}`;
+      badgeEl.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-mono font-bold text-[11px]";
+      textEl.textContent = isEn
+        ? `Same as your last visit (${prevCount.toLocaleString()})`
+        : `ยอดเดิมจากครั้งที่แล้ว (${prevCount.toLocaleString()} ครั้ง)`;
+    } else {
+      badgeEl.textContent = `${currentCount.toLocaleString()}`;
+      badgeEl.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-mono font-bold text-[11px]";
+      textEl.textContent = isEn
+        ? `Synced views (prev: ${prevCount.toLocaleString()})`
+        : `อัปเดตยอดดูล่าสุด (เดิม ${prevCount.toLocaleString()})`;
+    }
+  } else {
+    badgeEl.textContent = `👁 ${currentCount.toLocaleString()}`;
+    badgeEl.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono font-bold text-[11px]";
+    textEl.textContent = isEn
+      ? `Saved on this device • We'll show increases next visit`
+      : `จดจำยอดดูไว้แล้ว • ครั้งหน้าจะแจ้งยอดที่เพิ่ม`;
+  }
+
+  const DISPLAY_MS = 5500;
+  let hideTimer = null;
+  let remainingMs = DISPLAY_MS;
+  let startedAt = Date.now();
+
+  const hideToast = () => {
+    if (hideTimer) clearTimeout(hideTimer);
+    toastEl.classList.remove("is-visible");
+    toastEl.classList.add("is-hiding");
+  };
+
+  const startTimer = (ms) => {
+    startedAt = Date.now();
+    if (progressEl) {
+      progressEl.style.transitionDuration = `${ms}ms`;
+      requestAnimationFrame(() => {
+        progressEl.style.transform = "scaleX(0)";
+      });
+    }
+    hideTimer = setTimeout(hideToast, ms);
+  };
+
+  // Reset classes & progress bar before entrance
+  toastEl.classList.remove("is-hiding");
+  if (progressEl) {
+    progressEl.style.transitionDuration = "0ms";
+    progressEl.style.transform = "scaleX(1)";
+  }
+
+  // Trigger entrance animation
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      toastEl.classList.add("is-visible");
+      startTimer(DISPLAY_MS);
+    });
+  });
+
+  // Click to dismiss early
+  toastEl.onclick = hideToast;
+
+  // Pause auto-hide on hover
+  toastEl.onmouseenter = () => {
+    if (hideTimer) clearTimeout(hideTimer);
+    const elapsed = Date.now() - startedAt;
+    remainingMs = Math.max(800, remainingMs - elapsed);
+    if (progressEl) {
+      const ratio = Math.max(0, Math.min(1, remainingMs / DISPLAY_MS));
+      progressEl.style.transitionDuration = "0ms";
+      progressEl.style.transform = `scaleX(${ratio})`;
+    }
+  };
+
+  toastEl.onmouseleave = () => {
+    if (toastEl.classList.contains("is-visible")) {
+      startTimer(remainingMs);
+    }
+  };
+}
+
+async function animateVisitorCountNumber(fromCount, toCount) {
+  const displayEl = document.getElementById("visitor-count-display");
+  const mobileEl = document.getElementById("visitor-count-mobile");
+  const badge = document.getElementById("live-visitor-badge");
+  const formatted = toCount.toLocaleString();
+
+  try {
+    if (!countUpModule) {
+      countUpModule = await import("./count-up.js");
+    }
+    if (displayEl && countUpModule && typeof countUpModule.animateCountUp === "function") {
+      countUpModule.animateCountUp(displayEl, {
+        from: fromCount,
+        to: toCount,
+        duration: 1.1
+      });
+    } else if (displayEl) {
+      displayEl.textContent = formatted;
+    }
+  } catch (err) {
+    if (displayEl) displayEl.textContent = formatted;
+  }
+
+  if (mobileEl) mobileEl.textContent = formatted;
+
+  // Flash subtle glow to indicate real-time sync
+  if (badge) {
+    badge.classList.add("ring-2", "ring-cyan-400", "shadow-[0_0_20px_rgba(6,182,212,0.6)]");
+    setTimeout(() => {
+      badge.classList.remove("ring-2", "ring-cyan-400", "shadow-[0_0_20px_rgba(6,182,212,0.6)]");
+    }, 1500);
+  }
+}
+
 async function trackVisitorSession() {
   const displayEl = document.getElementById("visitor-count-display");
   const mobileEl = document.getElementById("visitor-count-mobile");
@@ -2449,33 +2643,46 @@ async function updateVisitorCounterUI(targetCount) {
   if (!displayEl && !mobileEl) return;
 
   const countNum = Math.max(0, Number(targetCount) || 0);
-  const formatted = countNum.toLocaleString();
 
-  try {
-    if (!countUpModule) {
-      countUpModule = await import("./count-up.js");
+  // Compare with locally remembered count on this device
+  let prevCount = null;
+  let delta = null;
+
+  if (!visitorDeltaHandled) {
+    visitorDeltaHandled = true;
+    try {
+      const rawPrev = localStorage.getItem(LAST_SEEN_VIEWS_KEY);
+      if (rawPrev !== null && rawPrev !== "" && !Number.isNaN(Number(rawPrev))) {
+        prevCount = Number(rawPrev);
+        delta = countNum - prevCount;
+      }
+      localStorage.setItem(LAST_SEEN_VIEWS_KEY, String(countNum));
+    } catch (err) {
+      console.warn("localStorage unavailable for view memory:", err);
     }
-    if (displayEl && countUpModule && typeof countUpModule.animateCountUp === "function") {
-      countUpModule.animateCountUp(displayEl, {
-        from: 0,
-        to: countNum,
-        duration: 1.2
-      });
-    } else if (displayEl) {
-      displayEl.textContent = formatted;
+
+    if (badge && prevCount !== null) {
+      const deltaSign = delta > 0 ? `+${delta.toLocaleString()}` : `${delta}`;
+      badge.title = `ยอดผู้เข้าชมทั้งหมด: ${countNum.toLocaleString()} (ครั้งที่แล้ว: ${prevCount.toLocaleString()}, ${deltaSign})`;
     }
-  } catch (err) {
-    if (displayEl) displayEl.textContent = formatted;
+
+    const deltaPayload = { prevCount, currentCount: countNum, delta };
+    if (preloaderCompleted) {
+      setTimeout(() => showVisitorDeltaToast(deltaPayload), 350);
+    } else {
+      pendingVisitorDelta = deltaPayload;
+    }
   }
 
-  if (mobileEl) mobileEl.textContent = formatted;
+  const animFrom = prevCount !== null && prevCount < countNum ? prevCount : 0;
 
-  // Flash subtle glow to indicate real-time sync
-  if (badge) {
-    badge.classList.add("ring-2", "ring-cyan-400", "shadow-[0_0_20px_rgba(6,182,212,0.6)]");
-    setTimeout(() => {
-      badge.classList.remove("ring-2", "ring-cyan-400", "shadow-[0_0_20px_rgba(6,182,212,0.6)]");
-    }, 1500);
+  if (preloaderCompleted) {
+    animateVisitorCountNumber(animFrom, countNum);
+  } else {
+    // Wait until 100% preloader finishes so the user actually sees the number roll up
+    if (displayEl) displayEl.textContent = animFrom.toLocaleString();
+    if (mobileEl) mobileEl.textContent = countNum.toLocaleString();
+    pendingVisitorCount = { from: animFrom, to: countNum };
   }
 }
 
@@ -2521,8 +2728,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Visitor Tracking & Session Logging
   trackVisitorSession();
 
-  // React Bits AnimatedContent (Scroll-Triggered Reveal)
-  initScrollAnimations();
+  // Note: React Bits AnimatedContent (GUI load fade-in + Scroll Reveal)
+  // is now triggered by onPreloaderComplete() once loading reaches 100%
 
   // Admin secret trigger
   setupAdminSecretTrigger();
