@@ -21,7 +21,7 @@
       title: 'Blocky Tower Defense',
       cover: 'blocky.jpg',
       genre: 'Tower Defense',
-      clips: { Trailer: null, Gameplay: 'blocky-gameplay.mp4', 'Shiny Units': 'blocky-showcase.mp4' },
+      clips: { Trailer: 'blocky-trailer.mp4', Gameplay: 'blocky-gameplay.mp4', 'Shiny Units': 'blocky-showcase.mp4' },
       summary: bilingual(
         'จัดทีมยูนิตแล้วเลือกจุดวางตามเส้นทางของศัตรู คอยดูระยะโจมตีและตัดสินใจว่าจะลงยูนิตเพิ่มหรือเก็บเงินอัปเกรดทีมเพื่อรับมือกับศัตรูระลอกถัดไป',
         'Build a squad and position units along the enemy route. Watch their attack ranges and decide whether to deploy another unit or save for upgrades before the next wave.'
