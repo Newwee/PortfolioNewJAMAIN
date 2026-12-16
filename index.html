@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" class="scroll-smooth">
+<html data-portfolio-update lang="th" class="scroll-smooth">
 
 <head>
   <meta charset="UTF-8" />
@@ -550,9 +550,17 @@
 
       <!-- ─── TAB 1: PROJECTS (ผลงาน) ─── -->
       <div id="content-projects" class="tab-content grid md:grid-cols-2 gap-8">
+        <div id="featured-games" class="contents"></div>
         <!-- Dynamic Uploaded Projects Container -->
         <div id="dynamic-projects-container" class="contents"></div>
         
+        <details class="more-projects">
+          <summary>
+            <span class="more-label"><span lang="th">ดูเพิ่มเติม</span><span lang="en">Show more</span> (2)</span>
+            <span class="less-label"><span lang="th">แสดงน้อยลง</span><span lang="en">Show less</span></span>
+            <span aria-hidden="true">⌄</span>
+          </summary>
+          <div class="grid md:grid-cols-2 gap-8 mt-8">
         <!-- Project 1: J3A STORE -->
         <div class="spotlight-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
           <div class="space-y-4">
@@ -637,6 +645,8 @@
           </div>
         </div>
 
+          </div>
+        </details>
       </div>
 
       <!-- ─── TAB 2: ACHIEVEMENTS (การแข่งขัน) ─── -->
@@ -1970,6 +1980,16 @@
   </footer>
 
   <!-- Main JavaScript App -->
+  <dialog id="game-detail" aria-labelledby="game-title">
+    <header>
+      <h2 id="game-title"></h2>
+      <form method="dialog"><button aria-label="ปิด / Close" autofocus>×</button></form>
+    </header>
+    <div class="game-clips"></div>
+    <div class="game-screen"></div>
+    <div class="game-info"></div>
+  </dialog>
+  <script src="games.js"></script>
   <script src="app.js"></script>
 
 </body>
