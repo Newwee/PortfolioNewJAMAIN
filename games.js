@@ -1,12 +1,11 @@
 (() => {
   const bilingual = (th, en) => `<span lang="th">${th}</span><span lang="en">${en}</span>`;
-  // Set each Trailer to its MP4 filename in assets/games when available.
   const games = [
     {
       title: 'Vertical Limbo',
       cover: 'vertical-limbo.jpg',
       genre: 'Puzzle Horror',
-      clips: { Trailer: null, Gameplay: 'vertical-limbo-gameplay.mp4' },
+      clips: { Trailer: 'vertical-limbo-trailer.mp4', Gameplay: 'vertical-limbo-gameplay.mp4' },
       summary: bilingual(
         'เปิดประตูทางออกชั้นล่าง แต่กลับมาอยู่หน้าห้อง 904 อีกครั้ง สำรวจตึกที่วนซ้ำคนเดียวหรือกับเพื่อนรวม 1–4 คน ตามหาโน้ตและไขปริศนาเพื่อหาทางออก',
         'The ground-floor exit leads back to room 904. Explore a looping building alone or with friends, following notes and solving puzzles to escape. For 1–4 players.'
